@@ -1,0 +1,7 @@
+# Cabeceras de seguridad para los archivos fijos que sirve Cloudflare sin pasar por Next
+# (fotos, videos, JS y CSS de /_next/static). Las páginas las reciben de next.config.ts.
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: strict-origin-when-cross-origin
+  Strict-Transport-Security: max-age=63072000; includeSubDomains; preload

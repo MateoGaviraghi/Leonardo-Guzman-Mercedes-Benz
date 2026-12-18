@@ -1,0 +1,22 @@
+// Cloudflare Workers con el adaptador de OpenNext (D-086, 2026-12-18).
+// Los secretos (SUPABASE_SERVICE_ROLE_KEY, CRON_SECRET) se cargan con
+// `npx wrangler secret put <NOMBRE>`: nunca van en este archivo.
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "leonardo-guzman-mercedes-benz",
+	// worker.ts envuelve el worker de OpenNext y le suma la tarea diaria del CRM.
+	"main": "worker.ts",
+	"compatibility_date": "2026-12-18",
+	"compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+	"assets": {
+		"directory": ".open-next/assets",
+		"binding": "ASSETS"
+	},
+	"observability": {
+		"enabled": true
+	},
+	"triggers": {
+		// 03:00 UTC = 00:00 de Argentina. Reprograma las tarjetas del CRM (regla de 20 días).
+		"crons": ["0 3 * * *"]
+	}
+}

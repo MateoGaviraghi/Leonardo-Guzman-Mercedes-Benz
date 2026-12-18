@@ -40,17 +40,12 @@ const geistMono = Geist_Mono({
 });
 
 // URL base del sitio — prioridad:
-//   1. NEXT_PUBLIC_SITE_URL (manual, lo ideal en producción)
-//   2. NEXT_PUBLIC_VERCEL_URL (auto en Vercel preview/deployments)
-//   3. localhost (dev)
+//   1. NEXT_PUBLIC_SITE_URL (se graba al compilar; en Cloudflare la pone el script `deploy`)
+//   2. localhost (dev)
 // Esto resuelve el warning de `metadataBase` y da URLs absolutas correctas a
 // Open Graph / Twitter cards cuando alguien comparte el sitio en WhatsApp,
 // Instagram o Twitter/X.
-const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL ??
-  (process.env.NEXT_PUBLIC_VERCEL_URL
-    ? `https://${process.env.NEXT_PUBLIC_VERCEL_URL}`
-    : "http://localhost:3000");
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 
 const siteTitle =
   "Leonardo Guzman | Asesor Mercedes-Benz — Automotores Mega, Paraná";

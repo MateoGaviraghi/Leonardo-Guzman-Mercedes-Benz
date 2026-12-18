@@ -8,7 +8,8 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   /* config options here */
   reactCompiler: true,
-  output: "standalone",
+  // Sin `output: "standalone"`: el sitio corre en Cloudflare Workers con OpenNext (D-086),
+  // que arma su propia salida a partir de `next build`.
   images: {
     remotePatterns: [
       {
@@ -16,9 +17,8 @@ const nextConfig: NextConfig = {
         hostname: "images.unsplash.com",
       },
     ],
-    // true: el plan gratis de Vercel llegó al límite de optimizaciones
-    // (402 OPTIMIZED_IMAGE_REQUEST_PAYMENT_REQUIRED, 2026-11-18); las fotos se
-    // sirven tal cual están en public/.
+    // true: las fotos se sirven tal cual están en public/ (D-079). En Cloudflare
+    // evita depender de Cloudflare Images.
     unoptimized: true,
     formats: ["image/avif", "image/webp"],
     // Next 16 solo acepta las calidades listadas acá (por defecto [75]); una

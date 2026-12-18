@@ -12,6 +12,10 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Cloudflare (D-086): salida del build de OpenNext y la entrada del worker.
+    ".open-next/**",
+    ".wrangler/**",
+    "worker.ts",
     // Herramientas locales de carga de datos (gitignored, no se publican).
     "carga/**",
   ]),

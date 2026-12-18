@@ -5,12 +5,12 @@ import type { Database } from "@/types/supabase";
 import { runDailyReschedule } from "@/lib/crm/date-logic";
 
 /**
- * Endpoint invocado por Vercel Cron diariamente a las 00:00 ART (03:00 UTC).
- * Configurado en vercel.json · "0 3 * * *".
+ * Endpoint invocado diariamente a las 00:00 ART (03:00 UTC) por el Cron Trigger
+ * de Cloudflare (`worker.ts`, `wrangler.jsonc` · "0 3 * * *"; antes, Vercel Cron).
  *
  * Auth:
- *   - Vercel agrega `Authorization: Bearer ${CRON_SECRET}` si CRON_SECRET existe
- *     como env var del proyecto. Validamos con comparación timing-safe.
+ *   - `worker.ts` manda `Authorization: Bearer ${CRON_SECRET}` (secreto del worker).
+ *     Validamos con comparación timing-safe.
  *   - Toda la ejecución sucede dentro de una función SQL SECURITY DEFINER
  *     (crm_run_daily_reschedule), así que NO necesitamos SUPABASE_SERVICE_ROLE_KEY
  *     — basta con la anon key.
