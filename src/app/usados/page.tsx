@@ -533,7 +533,7 @@ export default function UsadosPage() {
                   {pegar("En Automotores Mega, entendemos que comprar un usado es una decisión importante. Por eso, cada unidad es seleccionada con el compromiso de ofrecerte solo lo mejor. No se trata solo de vender autos, sino de construir relaciones duraderas basadas en la honestidad.")}
                 </p>
                 <p>
-                  {pegar("Con el respaldo de Leonardo Guzman y una trayectoria que nos avala, te brindamos la tranquilidad que necesitas. Conocemos lo que vendemos y te lo contamos con total transparencia, para que tu única preocupación sea disfrutar de tu próximo Mercedes-Benz.")}
+                  {pegar("Con el respaldo de Leonardo Guzmán y una trayectoria que nos avala, te brindamos la tranquilidad que necesitas. Conocemos lo que vendemos y te lo contamos con total transparencia, para que tu única preocupación sea disfrutar de tu próximo Mercedes-Benz.")}
                 </p>
               </div>
 

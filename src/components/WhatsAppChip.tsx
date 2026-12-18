@@ -86,7 +86,7 @@ export default function WhatsAppChip() {
       href={waLink(WA_GENERIC_MESSAGE)}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label="Escribir a Leonardo Guzman por WhatsApp"
+      aria-label="Escribir a Leonardo Guzmán por WhatsApp"
       className={[
         "wa-chip group fixed z-40 flex items-center overflow-hidden",
         "h-14 min-w-14 bg-whatsapp text-white",

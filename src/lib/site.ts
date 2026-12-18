@@ -2,9 +2,9 @@
 // Ningún componente hardcodea estos strings: se importan de acá.
 
 export const SITE = {
-  name: "Leonardo Guzman",
+  name: "Leonardo Guzmán",
   nameTilde: "Leonardo Guzmán", // para metadata/alt
-  role: "Promotor de Ventas",
+  role: "Promotor de ventas",
   dealer: "Automotores Mega S.A.",
   dealerShort: "Automotores Mega",
   city: "Paraná, Entre Ríos",

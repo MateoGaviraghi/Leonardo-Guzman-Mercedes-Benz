@@ -32,12 +32,12 @@ const VEHICULOS = [
   { label: "SUVs", href: "/#gama-suv" },
   { label: "Vans", href: "/#gama-vans" },
   { label: "Sprinter", href: "/#gama-sprinter" },
-  { label: "Trucks", href: "/#gama-camiones" },
+  { label: "Camiones", href: "/#gama-camiones" },
 ];
 const SERVICIOS = [
   { label: "Financiación", href: "/financiacion" },
   { label: "Plan de Ahorro", href: "/plan-ahorro" },
-  { label: "Usados Seleccionados", href: "/usados" },
+  { label: "Usados", href: "/usados" },
   { label: "Sobre mí", href: "/about" },
 ];
 
@@ -143,7 +143,7 @@ function Telon() {
             <div className="col-span-2 flex flex-col gap-2 lg:col-span-1 lg:justify-between">
               <div>
                 <span className="block font-display text-[clamp(1.6rem,1rem+1.6vw,2.6rem)] leading-none tracking-[-0.01em]">Leonardo Guzmán</span>
-                <span className="mt-2 block text-[13px] leading-snug text-ink/80 lg:mt-3">{pegar("Promotor de Ventas")}</span>
+                <span className="mt-2 block text-[13px] leading-snug text-ink/80 lg:mt-3">{pegar("Promotor de ventas")}</span>
               </div>
               <address className="text-[13px] not-italic leading-relaxed text-ink/80 lg:pb-2">
                 <span className="text-ink lg:block">Automotores Mega SA</span>

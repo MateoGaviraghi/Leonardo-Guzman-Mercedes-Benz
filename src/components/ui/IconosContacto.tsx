@@ -22,10 +22,10 @@ const MAPS = `https://www.google.com/maps/search/?api=1&query=${encodeURICompone
 )}`;
 
 const TODOS = [
-  { logo: "whatsapp", href: SITE.whatsapp, etiqueta: "WhatsApp de Leonardo Guzman", externo: true },
-  { logo: "instagram", href: SITE.instagram, etiqueta: "Instagram de Leonardo Guzman", externo: true },
-  { logo: "telefono", href: SITE.phoneHref, etiqueta: "Llamar a Leonardo Guzman", externo: false },
-  { logo: "gmail", href: `mailto:${SITE.email}`, etiqueta: "Escribir un mail a Leonardo Guzman", externo: false },
+  { logo: "whatsapp", href: SITE.whatsapp, etiqueta: "WhatsApp de Leonardo Guzmán", externo: true },
+  { logo: "instagram", href: SITE.instagram, etiqueta: "Instagram de Leonardo Guzmán", externo: true },
+  { logo: "telefono", href: SITE.phoneHref, etiqueta: "Llamar a Leonardo Guzmán", externo: false },
+  { logo: "gmail", href: `mailto:${SITE.email}`, etiqueta: "Escribir un mail a Leonardo Guzmán", externo: false },
   { logo: "maps", href: MAPS, etiqueta: "Cómo llegar a Automotores Mega SA en Google Maps", externo: true },
 ] as const;
 type Logo = (typeof TODOS)[number]["logo"];
