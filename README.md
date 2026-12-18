@@ -11,7 +11,7 @@ Sitio web del concesionario oficial Mercedes-Benz de Automotores Mega (Argentina
 - **Next.js 16** (App Router) · **React 19** · **TypeScript 5** estricto
 - **Tailwind CSS v4** · **Framer Motion** · **Lucide icons** · **`@dnd-kit`** (drag&drop CRM) · **Embla Carousel**
 - **Supabase** (Postgres + Auth) — tabla `vehicles` para catálogo, `crm_*` para CRM
-- **Vercel** (deploy + Cron diario para el reschedule del CRM)
+- **Cloudflare Workers** con `@opennextjs/cloudflare` (deploy + Cron Trigger diario para el reschedule del CRM)
 
 ## Setup local
 
@@ -26,7 +26,7 @@ npm run dev                      # http://localhost:3000
 Ver [`.env.example`](.env.example) para la lista completa. Las críticas:
 
 - `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY` — del dashboard de Supabase.
-- `CRON_SECRET` — string random largo. Tiene que coincidir entre `.env.local` y Vercel → Project Settings → Environment Variables.
+- `CRON_SECRET` — string random largo. Tiene que coincidir entre `.env.local` y el secreto del worker (`npx wrangler secret put CRON_SECRET`). `SUPABASE_SERVICE_ROLE_KEY` se carga igual.
 
 ## Scripts
 
@@ -84,12 +84,12 @@ public/vehicles/<id>/
 
 - Cada vendedor opera dentro de una **zona** (`crm_zonas`) — `/crm` redirige a la primera zona activa.
 - Cada lead es una **card** (`crm_cards`) que se mueve por columnas (Contacto → Llamada/Visita → Cotizar → Seguimiento) y zonas (Pizarrón → Agenda → Ventas).
-- **Regla de los 20 días:** una card con `next_contact_at > hoy + 20d` se mueve a Agenda; si la fecha cae a ≤20d, vuelve a Contacto del Pizarrón. Se aplica al crear, editar y vía cron diario (00:00 ART, [`vercel.json`](vercel.json)).
+- **Regla de los 20 días:** una card con `next_contact_at > hoy + 20d` se mueve a Agenda; si la fecha cae a ≤20d, vuelve a Contacto del Pizarrón. Se aplica al crear, editar y vía cron diario (00:00 ART, Cron Trigger de [`wrangler.jsonc`](wrangler.jsonc) y [`worker.ts`](worker.ts)).
 - Toda acción se registra en `crm_card_history` (visible en el drawer de cada card).
 
 ## Deploy
 
-Vercel con `framework: nextjs`. La sección `crons` de [`vercel.json`](vercel.json) configura el reschedule diario. El endpoint `/api/crm/cron/reschedule` valida `Authorization: Bearer ${CRON_SECRET}` con comparación timing-safe.
+Cloudflare Workers: `npm run deploy` arma con OpenNext y publica en `leonardo-guzman-mercedes-benz.nodotech-dev.workers.dev`; `npm run preview` corre el worker en local; para volver atrás, `npx wrangler rollback`. `triggers.crons` de [`wrangler.jsonc`](wrangler.jsonc) (`0 3 * * *`) dispara el handler `scheduled` de [`worker.ts`](worker.ts), que llama a `/api/crm/cron/reschedule`. El endpoint `/api/crm/cron/reschedule` valida `Authorization: Bearer ${CRON_SECRET}` con comparación timing-safe.
 
 ### Aplicar migraciones de DB
 
@@ -99,7 +99,7 @@ Las SQL están en `sql-updates/` numeradas en orden. Aplicar con Supabase MCP (`
 
 - **`vehicles` y RLS:** RLS está habilitado, con policy SELECT pública (anon puede leer) y policy ALL para `authenticated` (admin puede escribir vía SSR). Ver [`sql-updates/008_vehicles_rls.sql`](sql-updates/008_vehicles_rls.sql).
 - **Bucket `fichas-tecnicas`:** público para download por URL directa, pero el listing está cerrado y solo `authenticated` puede subir/modificar/borrar. Ver [`sql-updates/009_storage_fichas_lockdown.sql`](sql-updates/009_storage_fichas_lockdown.sql).
-- **Policies CRM `USING(true) WITH CHECK(true)`:** las tablas `crm_*` tienen policies permisivas para `authenticated` — cualquier usuario logueado puede leer/escribir cualquier card de cualquier zona. **Es intencional**: el sistema es single-tenant (Leonardo y su equipo comparten visibilidad). Supabase Advisor lo marca como `rls_policy_always_true` (WARN, no ERROR) — ignorar mientras se mantenga el modelo. Si en algún momento se necesita scoping por vendedor, cambiar a `USING(created_by = auth.uid())` o agregar una columna `assigned_to`.
+- **Policies CRM `USING(true) WITH CHECK(true)`:** las tablas `crm_*` tienen policies permisivas para `authenticated` — cualquier usuario logueado puede leer/escribir cualquier card de cualquier zona. **Es intencional**: el sistema es single-tenant (Leonardo y su equipo comparten visibilidad). Supabase Advisor lo marca como `rls_policy_always_true` (WARN, no ERROR) — ignorar mientras se mantenga el modelo. Por eso el alta de usuarios en Supabase Auth tiene que quedar **apagada** (Authentication → Sign In / Providers → «Allow new users to sign up»): las cuentas del CRM se crean a mano en Authentication → Users → Add user. Si en algún momento se necesita scoping por vendedor, cambiar a `USING(created_by = auth.uid())` o agregar una columna `assigned_to`.
 - **Leaked password protection deshabilitada:** Supabase Auth ofrece chequear passwords contra HaveIBeenPwned al registrarse. Está **deshabilitado a propósito** porque (a) el feature requiere plan Pro y (b) la app no tiene registro público — los usuarios de `/admin` y `/crm` los crea manualmente Leonardo desde el dashboard de Supabase. Advisor lo marca `auth_leaked_password_protection` (WARN) — aceptado.
 - **Tipos Supabase:** [`src/types/supabase.ts`](src/types/supabase.ts) es el espejo del schema real. Si agregás/quitás columnas en la DB, regenerá ese archivo con `mcp__supabase__generate_typescript_types`.
 - **Frontend `Vehicle` (camelCase) vs DB (snake_case):** la conversión vive en [`src/lib/parseVehicle.ts`](src/lib/parseVehicle.ts) (read) y [`src/lib/vehicles/mapping.ts`](src/lib/vehicles/mapping.ts) (write).

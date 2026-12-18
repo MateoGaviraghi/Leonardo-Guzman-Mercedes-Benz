@@ -15,7 +15,7 @@ import type { Database } from "@/types/supabase";
  *   - es idempotente: correrla 10 veces el mismo día sólo mueve cards una vez
  *
  * Se invoca en dos momentos:
- *   1. CRON DIARIO 00:00 ART — Vercel Cron (vercel.json) → p_source='cron'
+ *   1. CRON DIARIO 00:00 ART — Cron Trigger de Cloudflare (wrangler.jsonc + worker.ts) → p_source='cron'
  *   2. SAFETY-NET al cargar el layout del CRM → p_source='safety_net'
  *      (red de seguridad si el cron falló o aún no corrió)
  * -----------------------------------------------------------------------------

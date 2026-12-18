@@ -83,7 +83,7 @@ export async function proxy(request: NextRequest) {
 
   // ---- API: /api/crm (todo protegido) ----
   // Excepción: /api/crm/cron/reschedule se valida con CRON_SECRET (no con sesión),
-  // para que Vercel Cron pueda gatillarlo. El resto (incluyendo /cron/status)
+  // para que el Cron Trigger de worker.ts pueda gatillarlo. El resto (incluyendo /cron/status)
   // requiere sesión autenticada normal.
   if (
     pathname.startsWith("/api/crm") &&
