@@ -62,7 +62,8 @@ const ARCO_MAX = 260;
 const reducido = () =>
   typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-const modelosDe = (p: PestanaMenu) => MODELOS_MENU.filter((m) => m.pestana === p);
+// La Sprinter 4x4 no gira en el anillo: tiene su propia sección debajo de la gama (Acceso4x4).
+const modelosDe = (p: PestanaMenu) => MODELOS_MENU.filter((m) => m.pestana === p && m.href !== "/sprinter-4x4");
 
 function Pestanas({ pestana, onCambiar }: { pestana: PestanaMenu; onCambiar: (p: PestanaMenu) => void }) {
   const lista = useRef<HTMLDivElement>(null);

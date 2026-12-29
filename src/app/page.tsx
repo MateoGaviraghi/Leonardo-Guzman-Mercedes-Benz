@@ -9,6 +9,7 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
 import GamaAnillo from "@/components/home/GamaAnillo";
+import Acceso4x4 from "@/components/home/Acceso4x4";
 import ComoComprarlo from "@/components/home/ComoComprarlo";
 import Leonardo from "@/components/home/Leonardo";
 import { DUR, GSAP_EASE, HERO_DELAY } from "@/lib/motion-tokens";
@@ -364,6 +365,8 @@ export default function Home() {
 
       {/* ───────────── Acto 2 — La gama (D-065: anillo 3D atado al scroll) ───────────── */}
       <GamaAnillo />
+      {/* Acceso a la página de la Sprinter 4x4 (foto a pantalla completa, referencia Polestar) */}
+      <Acceso4x4 />
       <ComoComprarlo />
 
       {/* ───────────── Acto 4 — Leonardo (D-070: el recorrido de tu Mercedes) ───────────── */}
