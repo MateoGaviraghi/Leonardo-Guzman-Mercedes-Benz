@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+/* pantalla apaisada (computadora, tablet o teléfono acostados): las escenas de /sprinter-4x4 eligen
+   su composición por la forma de la pantalla, no solo por el ancho (G-091) */
+@custom-variant ancho (@media (min-aspect-ratio: 4/3) and (min-width: 640px));
+
 @theme {
   --color-mb-black: #050505;
   --color-mb-dark: #0a0a0a;

@@ -70,10 +70,10 @@ export const MODELOS_MENU: ModeloMenu[] = [
   { nombre: "Vito Tourer", pestana: "vans", href: v("vito-tourer"), foto: R("vito-tourer"), recorte: true, combustible: "Diésel" },
   { nombre: "Vito Mixto", pestana: "vans", href: v("vito-mixto"), foto: R("vito-mixto"), recorte: true, combustible: "Diésel" },
   // Sprinter
-  { nombre: "Sprinter Furgón", pestana: "sprinter", href: v("sprinter-furgon"), foto: R("sprinter-furgon"), recorte: true, combustible: "Nafta" },
-  { nombre: "Sprinter Furgón Mixto", pestana: "sprinter", href: v("sprinter-furgon-mixto"), foto: R("sprinter-furgon-mixto"), recorte: true, combustible: "Nafta" },
-  { nombre: "Sprinter Combi", pestana: "sprinter", href: v("sprinter-combi"), foto: R("sprinter-combi"), recorte: true, combustible: "Nafta" },
-  { nombre: "Sprinter Chasis", pestana: "sprinter", href: v("sprinter-chasis"), foto: R("sprinter-chasis"), recorte: true, combustible: "Nafta" },
+  { nombre: "Sprinter Furgón", pestana: "sprinter", href: v("sprinter-furgon"), foto: R("sprinter-furgon"), recorte: true, combustible: "Diésel" },
+  { nombre: "Sprinter Furgón Mixto", pestana: "sprinter", href: v("sprinter-furgon-mixto"), foto: R("sprinter-furgon-mixto"), recorte: true, combustible: "Diésel" },
+  { nombre: "Sprinter Combi", pestana: "sprinter", href: v("sprinter-combi"), foto: R("sprinter-combi"), recorte: true, combustible: "Diésel" },
+  { nombre: "Sprinter Chasis", pestana: "sprinter", href: v("sprinter-chasis"), foto: R("sprinter-chasis"), recorte: true, combustible: "Diésel" },
   // Camiones
   { nombre: "Accelo", pestana: "camiones", href: v("aec88be8-3542-4a41-86ef-9cd29d943486"), foto: R("accelo"), recorte: true, combustible: "Diésel" },
   { nombre: "Atego", pestana: "camiones", href: v("e04209a9-87e0-4f6c-adb4-b142f49caca4"), foto: R("atego"), recorte: true, combustible: "Diésel" },

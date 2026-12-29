@@ -508,6 +508,16 @@ export default function GamaAnillo() {
           aria-hidden
           className="gm-piso pointer-events-none absolute left-1/2 top-[56%] h-[24%] w-[80%] -translate-x-1/2 rounded-[50%] bg-[radial-gradient(closest-side,rgba(255,255,255,0.13),rgba(255,255,255,0))] md:w-[44%]"
         />
+        {/* acceso a la página de la 4x4: solo en la pestaña Sprinter, sin mover el anillo */}
+        {vista === "sprinter" && (
+          <Link
+            href="/sprinter-4x4"
+            className="group/4x4 absolute left-1/2 top-1 z-20 flex min-h-11 -translate-x-1/2 items-center gap-3 whitespace-nowrap font-mono text-[11px] uppercase tracking-[0.18em] text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white lg:left-auto lg:right-[max(3rem,calc((100vw-1600px)/2+3rem))] lg:translate-x-0"
+          >
+            <span className="border-b border-white/60 pb-1">Conocé la Sprinter 4x4</span>
+            <span aria-hidden className="transition-transform duration-700 ease-[var(--ease-primary)] group-hover/4x4:translate-x-1.5">→</span>
+          </Link>
+        )}
         <div ref={escena} className="absolute inset-0 [perspective:2000px]">
           <div ref={entrada} className="pointer-events-none absolute inset-0 [transform-style:preserve-3d]">
             <div ref={anillo} className="pointer-events-none absolute inset-0 [transform-style:preserve-3d]">

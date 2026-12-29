@@ -32,6 +32,7 @@ const VEHICULOS = [
   { label: "SUVs", href: "/#gama-suv" },
   { label: "Vans", href: "/#gama-vans" },
   { label: "Sprinter", href: "/#gama-sprinter" },
+  { label: "Sprinter 4x4", href: "/sprinter-4x4" },
   { label: "Camiones", href: "/#gama-camiones" },
 ];
 const SERVICIOS = [

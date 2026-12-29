@@ -86,7 +86,9 @@ export default function Navbar() {
       const y = window.scrollY;
       setScrolled(y > 20);
       const dy = y - lastY.current;
-      if (y < 120) setNavHidden(false);
+      // solo en pantallas táctiles: en una ventana angosta de computadora queda a la vista (G-091)
+      const tactil = window.matchMedia("(pointer: coarse)").matches;
+      if (y < 120 || !tactil) setNavHidden(false);
       else if (dy > 6) setNavHidden(true);
       else if (dy < -6) setNavHidden(false);
       if (Math.abs(dy) > 6) lastY.current = y;
