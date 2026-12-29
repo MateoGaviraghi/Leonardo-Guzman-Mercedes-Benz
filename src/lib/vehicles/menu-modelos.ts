@@ -69,7 +69,9 @@ export const MODELOS_MENU: ModeloMenu[] = [
   // Vans
   { nombre: "Vito Tourer", pestana: "vans", href: v("vito-tourer"), foto: R("vito-tourer"), recorte: true, combustible: "Diésel" },
   { nombre: "Vito Mixto", pestana: "vans", href: v("vito-mixto"), foto: R("vito-mixto"), recorte: true, combustible: "Diésel" },
-  // Sprinter
+  // Sprinter (la 4x4 no es una ficha: abre su página propia; recorte del furgón rojo
+  // de la foto oficial de la portada, public/sprinter-4x4/portada.webp)
+  { nombre: "Sprinter 4x4", pestana: "sprinter", href: "/sprinter-4x4", foto: R("sprinter-4x4"), recorte: true, combustible: "Diésel" },
   { nombre: "Sprinter Furgón", pestana: "sprinter", href: v("sprinter-furgon"), foto: R("sprinter-furgon"), recorte: true, combustible: "Diésel" },
   { nombre: "Sprinter Furgón Mixto", pestana: "sprinter", href: v("sprinter-furgon-mixto"), foto: R("sprinter-furgon-mixto"), recorte: true, combustible: "Diésel" },
   { nombre: "Sprinter Combi", pestana: "sprinter", href: v("sprinter-combi"), foto: R("sprinter-combi"), recorte: true, combustible: "Diésel" },
