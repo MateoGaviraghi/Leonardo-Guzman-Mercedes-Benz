@@ -16,6 +16,7 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { pegar } from "@/lib/texto";
+import PistaMovil, { APAISADA } from "./PistaMovil";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 if (typeof window !== "undefined") ScrollTrigger.config({ ignoreMobileResize: true });
@@ -30,7 +31,13 @@ const JUEGOS: Record<Juego, { ancho: number; alto: number }> = {
   m: { ancho: 960, alto: 540 },
   v: { ancho: 720, alto: 1280 },
 };
-const APAISADA = "(min-aspect-ratio: 4/3) and (min-width: 640px)";
+// pantalla parada: la película se parte en tres tramos, uno por paso (cuadro inicial y final)
+const TRAMOS = [
+  [0, 20],
+  [20, 46],
+  [46, 64],
+] as const;
+const PASOS = ["La carrocería", "El motor", "La tracción"] as const;
 
 const TITULO = "Por dentro.";
 const FRASES = [
@@ -40,6 +47,37 @@ const FRASES = [
 ] as const;
 const NOTA = "Imagen ilustrativa: no es un plano de Mercedes-Benz.";
 
+// ── la película en la pista (pantalla parada): cada lienzo avanza por su tramo mientras su
+//    pantalla llega. Los cuadros del juego vertical se piden una vez, al primer pintado ──
+const fotosPista: (HTMLImageElement | undefined)[] = [];
+const pedirPista = (i: number) => {
+  if (!fotosPista[i]) {
+    const img = new Image();
+    img.decoding = "async";
+    img.src = nombre("v", i);
+    fotosPista[i] = img;
+  }
+  return fotosPista[i]!;
+};
+const dibujados = new WeakMap<HTMLCanvasElement, number>();
+function pintarPista(raiz: HTMLElement, llegada: number[]) {
+  if (fotosPista.length === 0) for (let i = 0; i < CUADROS; i++) pedirPista(i);
+  raiz.querySelectorAll<HTMLCanvasElement>(".pdm-cv").forEach((cv) => {
+    const [desde, hasta] = TRAMOS[Number(cv.dataset.i)];
+    let i = Math.round(desde + (hasta - desde) * (llegada[Number(cv.dataset.i)] ?? 0));
+    // el cuadro pedido o, si todavía no bajó, el anterior más cercano que ya esté
+    while (i > desde && !(fotosPista[i]?.complete && fotosPista[i]!.naturalWidth)) i--;
+    const img = pedirPista(i);
+    if (!img.complete || !img.naturalWidth) {
+      img.addEventListener("load", () => pintarPista(raiz, llegada), { once: true });
+      return;
+    }
+    if (dibujados.get(cv) === i) return;
+    cv.getContext("2d")!.drawImage(img, 0, 0, cv.width, cv.height);
+    dibujados.set(cv, i);
+  });
+}
+
 export default function PorDentro() {
   const sec = useRef<HTMLElement>(null);
   const lienzo = useRef<HTMLCanvasElement>(null);
@@ -48,6 +86,8 @@ export default function PorDentro() {
     () => {
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       const s = sec.current!;
+      const mm = gsap.matchMedia();
+      mm.add(APAISADA, () => {
       const c = lienzo.current!;
       const ctx = c.getContext("2d")!;
       const frases = Array.from(s.querySelectorAll<HTMLElement>(".pd-frase"));
@@ -146,6 +186,8 @@ export default function PorDentro() {
         apaisada.removeEventListener("change", elegir);
         ojo.disconnect();
       };
+      });
+      return () => mm.revert();
     },
     { scope: sec },
   );
@@ -153,7 +195,32 @@ export default function PorDentro() {
   return (
     <section ref={sec} aria-label="La Sprinter por dentro" className="relative overflow-hidden bg-mb-black text-white">
       {/* ── la escena ── */}
-      <div className="relative h-svh min-h-[340px] motion-reduce:hidden">
+      {/* pantalla parada (celular): la pista. Cada paso es una pantalla con su tramo de la película,
+          que corre mientras esa pantalla llega (los cuadros los dibuja `pintarPista`) */}
+      <PistaMovil
+        titulo={TITULO}
+        etiqueta="Paso"
+        alPintar={pintarPista}
+        paneles={FRASES.map((f, i) => ({
+          clave: f,
+          media: (
+            <div className="relative h-full w-full overflow-hidden">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={nombre("v", TRAMOS[i][1])} alt="" width={720} height={1280} loading="lazy" decoding="async" className="block h-full w-full object-cover" />
+              <canvas data-i={i} width={720} height={1280} aria-hidden className="pdm-cv absolute inset-0 h-full w-full object-cover" />
+            </div>
+          ),
+          pie: (
+            <div className="min-h-[7.4rem]">
+              <h3 className="font-display text-[clamp(2.2rem,10vw,3.2rem)] font-medium leading-[1] tracking-[-0.02em]">{PASOS[i]}</h3>
+              <p className="mt-2 max-w-[78%] text-[16px] leading-snug text-white/90">{pegar(f)}</p>
+              {i === FRASES.length - 1 && <p className="mt-2 max-w-[78%] text-[13px] leading-snug text-white/60">{pegar(NOTA)}</p>}
+            </div>
+          ),
+        }))}
+      />
+
+      <div className="relative hidden h-svh min-h-[340px] ancho:block ancho:motion-reduce:hidden">
         {/* la película. Pantalla parada: a pantalla completa. Apaisada: a sangre, corrida a la
             izquierda, con los bordes fundidos en el negro donde va el texto */}
         <div className="pd-pelicula absolute inset-0 ancho:inset-auto ancho:left-[-17vw] ancho:top-1/2 ancho:aspect-video ancho:w-[106vw] ancho:[transform:translateY(-50%)] ancho:[mask-image:linear-gradient(to_right,transparent,#000_12%,#000_83%,transparent),linear-gradient(to_bottom,transparent,#000_10%,#000_90%,transparent)] ancho:[mask-composite:intersect] ancho:[-webkit-mask-composite:source-in]">

@@ -14,6 +14,7 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { pegar } from "@/lib/texto";
+import PistaMovil, { APAISADA } from "./PistaMovil";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 if (typeof window !== "undefined") ScrollTrigger.config({ ignoreMobileResize: true });
@@ -57,6 +58,14 @@ function Par({ children, className = "" }: { children: [React.ReactNode, React.R
   );
 }
 
+/** en la pista (pantalla parada): los números cuentan mientras su pantalla llega */
+function contarPista(raiz: HTMLElement, llegada: number[]) {
+  raiz.querySelectorAll<HTMLElement>(".sism-num").forEach((el) => {
+    const texto = String(Math.round(Number(el.dataset.n) * (llegada[Number(el.dataset.i)] ?? 1)));
+    if (el.textContent !== texto) el.textContent = texto;
+  });
+}
+
 export default function Sistemas() {
   const sec = useRef<HTMLElement>(null);
   const cv = useRef<HTMLSpanElement>(null);
@@ -67,6 +76,8 @@ export default function Sistemas() {
     () => {
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       const s = sec.current!;
+      const mm = gsap.matchMedia();
+      mm.add(APAISADA, () => {
       const num: { cv: number; nm: number } = { cv: a.cv, nm: a.nm };
       const escribir = () => {
         cv.current!.textContent = String(Math.round(num.cv));
@@ -161,13 +172,62 @@ export default function Sistemas() {
         onUpdate: pintar,
         scrollTrigger: { trigger: s, start: "top top", end: "+=140%", pin: true, scrub: 0.9, anticipatePin: 1, onRefresh: pintar },
       });
+      });
+      return () => mm.revert();
     },
     { scope: sec },
   );
 
   return (
-    <section ref={sec} aria-label="Los dos sistemas de tracción" className="relative h-svh min-h-[340px] overflow-hidden bg-mb-black text-white">
-      <div className="mx-auto grid h-full w-full max-w-[1600px] grid-cols-[minmax(0,1fr)] content-center gap-y-[clamp(0.75rem,2.4svh,1.5rem)] px-6 pb-[clamp(0.75rem,3svh,3rem)] pt-[calc(var(--escena-top)+0.75rem)] md:px-12 ancho:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)] ancho:gap-x-[clamp(2rem,4vw,5rem)] ancho:pb-[clamp(1.5rem,5svh,3rem)] ancho:pt-[calc(var(--escena-top)+clamp(0.5rem,3svh,2rem))]">
+    <section ref={sec} aria-label="Los dos sistemas de tracción" className="relative overflow-hidden bg-mb-black text-white ancho:h-svh ancho:min-h-[340px] motion-reduce:h-auto">
+      {/* pantalla parada (celular): la pista. Cada sistema es una pantalla con todo lo suyo */}
+      <PistaMovil
+        titulo="Dos sistemas de tracción."
+        etiqueta="Sistema"
+        alPintar={contarPista}
+        paneles={SISTEMAS.map((v, n) => ({
+          clave: v.palabra,
+          media: (
+            <div className="w-full">
+              <div className="relative mx-auto w-full" style={{ maxWidth: "min(100%, calc((100cqh - 4.5rem) * 1.55))" }}>
+                <span aria-hidden className="pointer-events-none absolute bottom-[-3%] left-[3%] h-[24%] w-[94%] rounded-[50%] bg-[radial-gradient(closest-side,rgba(255,255,255,0.15),rgba(255,255,255,0))]" />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={v.foto} alt={v.alt} width={v.ancho} height={v.alto} loading="lazy" className="relative block h-auto w-full" />
+              </div>
+              <div className="relative mt-3 h-[10px] bg-white/[0.1]">
+                <span className={`absolute inset-y-0 left-0 w-[calc(33%-2px)] ${n === 0 ? "bg-white" : "bg-white/30"}`} />
+                <span className="absolute inset-y-0 right-0 w-[67%] bg-white" />
+              </div>
+              <div className="mt-2 flex justify-between gap-6 text-[14px] leading-snug text-white/90">
+                <span>{pegar(v.adelante)}</span>
+                <span className="text-right">{pegar(v.atras)}</span>
+              </div>
+            </div>
+          ),
+          pie: (
+            <div>
+              <h3 className="whitespace-nowrap font-display text-[clamp(1.9rem,8.6vw,2.8rem)] font-medium leading-[1] tracking-[-0.02em]">
+                Tracción <span className="text-mb-blue">{v.palabra}</span>
+              </h3>
+              <p className="mt-2 text-[16px] font-semibold leading-snug text-white">{pegar(v.frase[0])}</p>
+              <p className="mt-1 text-[15px] leading-snug text-white/70">{pegar(v.frase[1])}</p>
+              <dl className="mt-3 flex gap-8">
+                <div>
+                  <dd className="sism-num font-display text-[2.9rem] font-medium leading-[0.9] tracking-[-0.03em] tabular-nums" data-i={n} data-n={v.cv}>{v.cv}</dd>
+                  <dt className="mt-1 text-[14px] text-white/75">caballos (CV)</dt>
+                </div>
+                <div>
+                  <dd className="sism-num font-display text-[2.9rem] font-medium leading-[0.9] tracking-[-0.03em] tabular-nums" data-i={n} data-n={v.nm}>{v.nm}</dd>
+                  <dt className="mt-1 text-[14px] text-white/75">de par motor (Nm)</dt>
+                </div>
+              </dl>
+              <p className="mt-2 text-[15px] leading-snug text-white/85">{pegar(v.viene)}</p>
+            </div>
+          ),
+        }))}
+      />
+
+      <div className="mx-auto hidden h-full w-full ancho:grid motion-reduce:grid max-w-[1600px] grid-cols-[minmax(0,1fr)] content-center gap-y-[clamp(0.75rem,2.4svh,1.5rem)] px-6 pb-[clamp(0.75rem,3svh,3rem)] pt-[calc(var(--escena-top)+0.75rem)] md:px-12 ancho:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)] ancho:gap-x-[clamp(2rem,4vw,5rem)] ancho:pb-[clamp(1.5rem,5svh,3rem)] ancho:pt-[calc(var(--escena-top)+clamp(0.5rem,3svh,2rem))]">
         {/* qué sistema es */}
         <div className="[container-type:inline-size] ancho:self-center">
           {/* en cuál de los dos sistemas estás, y cuánto falta (ref. Video Synced Steps) */}
