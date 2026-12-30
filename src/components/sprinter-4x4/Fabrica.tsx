@@ -12,6 +12,7 @@ import { useRef } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { pegar } from "@/lib/texto";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
@@ -122,6 +123,7 @@ export default function Fabrica() {
       const pasos = q(".fab-paso");
       const avance = q(".fab-avance");
       const cuenta = q(".fab-cuenta");
+      const flechas = Array.from(s.querySelectorAll<HTMLButtonElement>(".fab-ir"));
       const videos = Array.from(s.querySelectorAll<HTMLVideoElement>("video")).map((v) => ({
         v,
         i: Number(v.closest<HTMLElement>(".fab-marco")!.dataset.i),
@@ -171,6 +173,7 @@ export default function Fabrica() {
         if (ahora !== activa) {
           activa = ahora;
           cuenta.forEach((el) => (el.textContent = String(ahora + 1)));
+          flechas.forEach((b) => (b.disabled = ahora + Number(b.dataset.d) < 0 || ahora + Number(b.dataset.d) > N - 1));
           reproducir();
         }
       };
@@ -187,22 +190,55 @@ export default function Fabrica() {
       ojo.observe(s);
 
       // ── entrada, cuando la escena ya se ve ──
-      gsap.set(".fab-entra", { autoAlpha: 0, y: 26 });
+      gsap.set(".fab-entra", { opacity: 0, y: 26 });
       gsap.set(".fab-escena", { autoAlpha: 0, scale: 0.94, transformOrigin: "50% 60%" });
       gsap
         .timeline({ defaults: { ease: "expo.out" }, scrollTrigger: { trigger: s, start: "top 65%", once: true } })
         .to(".fab-escena", { autoAlpha: 1, scale: 1, duration: 1.8 }, 0)
-        .to(".fab-entra", { autoAlpha: 1, y: 0, duration: 1.2, stagger: 0.08 }, 0.15);
+        .to(".fab-entra", { opacity: 1, y: 0, duration: 1.2, stagger: 0.08 }, 0.15);
 
       // ── atado al scroll: la línea avanza ──
-      gsap.to(estado, {
+      const linea = gsap.to(estado, {
         p: 1,
         ease: "none",
         onUpdate: pintar,
         scrollTrigger: { trigger: s, start: "top top", end: "+=300%", pin: true, scrub: 0.9, anticipatePin: 1, onRefresh: pintar },
       });
 
-      return () => ojo.disconnect();
+      // ── pasar de estación sin scrollear (2026-12-29, en el teléfono: «no puede mirar las otras
+      //    imágenes, no lo deja pasar»). Los tres cuadros parecen un carrusel: ahora también se pasa
+      //    deslizando de costado sobre ellos o con las flechas. Los dos caminos mueven el scroll
+      //    hasta la pausa de esa estación, así la línea avanza igual que bajando.
+      const irA = (i: number) => {
+        const st = linea.scrollTrigger;
+        if (!st) return;
+        const k = gsap.utils.clamp(0, N - 1, i);
+        const p = k === 0 ? 0 : k === N - 1 ? 0.94 : INI + (k - 1) * PASO + DUR + (PASO - DUR) / 2;
+        window.scrollTo({ top: st.start + p * (st.end - st.start), behavior: "smooth" });
+      };
+      const alTocar = (e: Event) => irA(activa + Number((e.currentTarget as HTMLElement).dataset.d));
+      flechas.forEach((b) => b.addEventListener("click", alTocar));
+      const escena = s.querySelector<HTMLElement>(".fab-escena")!;
+      let x0 = 0;
+      let y0 = 0;
+      const baja = (e: TouchEvent) => {
+        x0 = e.touches[0].clientX;
+        y0 = e.touches[0].clientY;
+      };
+      const sube = (e: TouchEvent) => {
+        const dx = e.changedTouches[0].clientX - x0;
+        const dy = e.changedTouches[0].clientY - y0;
+        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) irA(activa + (dx < 0 ? 1 : -1));
+      };
+      escena.addEventListener("touchstart", baja, { passive: true });
+      escena.addEventListener("touchend", sube, { passive: true });
+
+      return () => {
+        ojo.disconnect();
+        flechas.forEach((b) => b.removeEventListener("click", alTocar));
+        escena.removeEventListener("touchstart", baja);
+        escena.removeEventListener("touchend", sube);
+      };
     },
     { scope: sec },
   );
@@ -224,7 +260,7 @@ export default function Fabrica() {
           </div>
 
           {/* los tres cuadros */}
-          <div className="fab-escena flex min-h-0 items-center justify-center overflow-hidden [container-type:size] ancho:col-start-1 ancho:row-span-2 ancho:row-start-1">
+          <div className="fab-escena flex min-h-0 touch-pan-y items-center justify-center overflow-hidden [container-type:size] ancho:col-start-1 ancho:row-span-2 ancho:row-start-1">
             <div className="grid h-[100cqh] w-[calc(100cqh*1.739)] shrink-0 grid-cols-[repeat(3,minmax(0,1fr))] items-center gap-x-[1.5%] ancho:h-auto ancho:w-[min(100cqw,calc(100cqh*1.389))] ancho:aspect-[1/0.72] ancho:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)_minmax(0,1fr)]">
               {[0, 1, 2].map((c) => (
                 <div
@@ -260,9 +296,19 @@ export default function Fabrica() {
             <div aria-hidden className="fab-entra mt-[clamp(0.6rem,2svh,1.25rem)] h-[3px] w-full bg-white/15">
               <span className="fab-avance block h-full origin-left bg-mb-blue [transform:scaleX(0.2)]" />
             </div>
-            <p className="fab-entra mt-2 text-[15px] font-semibold text-white ancho:hidden">
-              Estación <span className="fab-cuenta text-mb-blue">1</span> de {N}
-            </p>
+            <div className="fab-entra mt-2 flex items-center justify-between ancho:hidden">
+              <p className="text-[15px] font-semibold text-white">
+                Estación <span className="fab-cuenta text-mb-blue">1</span> de {N}
+              </p>
+              <div className="flex gap-2.5">
+                <button type="button" data-d="-1" disabled aria-label="Estación anterior" className="fab-ir grid h-11 w-11 place-items-center rounded-full border border-white/30 text-white transition-opacity duration-300 active:scale-[0.97] disabled:opacity-30">
+                  <ArrowLeft size={18} aria-hidden />
+                </button>
+                <button type="button" data-d="1" aria-label="Estación siguiente" className="fab-ir grid h-11 w-11 place-items-center rounded-full border border-white/30 text-white transition-opacity duration-300 active:scale-[0.97] disabled:opacity-30">
+                  <ArrowRight size={18} aria-hidden />
+                </button>
+              </div>
+            </div>
             <ol className="fab-entra mt-2 hidden text-[15px] font-semibold leading-relaxed [text-wrap:balance] ancho:block" aria-label="Las cinco estaciones">
               {ESTACIONES.map((e, i) => (
                 <li key={e.nombre} data-activo={i === 0} className="fab-paso mr-4 inline-block opacity-45 transition-[opacity,color] duration-500 data-[activo=true]:text-mb-blue data-[activo=true]:opacity-100">
