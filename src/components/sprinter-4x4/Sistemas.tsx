@@ -58,14 +58,6 @@ function Par({ children, className = "" }: { children: [React.ReactNode, React.R
   );
 }
 
-/** en la pista (pantalla parada): los números cuentan mientras su pantalla llega */
-function contarPista(raiz: HTMLElement, llegada: number[]) {
-  raiz.querySelectorAll<HTMLElement>(".sism-num").forEach((el) => {
-    const texto = String(Math.round(Number(el.dataset.n) * (llegada[Number(el.dataset.i)] ?? 1)));
-    if (el.textContent !== texto) el.textContent = texto;
-  });
-}
-
 export default function Sistemas() {
   const sec = useRef<HTMLElement>(null);
   const cv = useRef<HTMLSpanElement>(null);
@@ -184,7 +176,6 @@ export default function Sistemas() {
       <PistaMovil
         titulo="Dos sistemas de tracción."
         etiqueta="Sistema"
-        alPintar={contarPista}
         paneles={SISTEMAS.map((v, n) => ({
           clave: v.palabra,
           media: (
@@ -213,11 +204,11 @@ export default function Sistemas() {
               <p className="mt-1 text-[15px] leading-snug text-white/70">{pegar(v.frase[1])}</p>
               <dl className="mt-3 flex gap-8">
                 <div>
-                  <dd className="sism-num font-display text-[2.9rem] font-medium leading-[0.9] tracking-[-0.03em] tabular-nums" data-i={n} data-n={v.cv}>{v.cv}</dd>
+                  <dd className="font-display text-[2.9rem] font-medium leading-[0.9] tracking-[-0.03em] tabular-nums">{v.cv}</dd>
                   <dt className="mt-1 text-[14px] text-white/75">caballos (CV)</dt>
                 </div>
                 <div>
-                  <dd className="sism-num font-display text-[2.9rem] font-medium leading-[0.9] tracking-[-0.03em] tabular-nums" data-i={n} data-n={v.nm}>{v.nm}</dd>
+                  <dd className="font-display text-[2.9rem] font-medium leading-[0.9] tracking-[-0.03em] tabular-nums">{v.nm}</dd>
                   <dt className="mt-1 text-[14px] text-white/75">de par motor (Nm)</dt>
                 </div>
               </dl>

@@ -61,12 +61,13 @@ const pedirPista = (i: number) => {
 };
 const dibujados = new WeakMap<HTMLCanvasElement, number>();
 function pintarPista(raiz: HTMLElement, llegada: number[]) {
-  if (fotosPista.length === 0) for (let i = 0; i < CUADROS; i++) pedirPista(i);
+  if (raiz.dataset.cerca !== "1") return;
+  if (fotosPista.length === 0) for (let i = 0; i < CUADROS; i += 2) pedirPista(i);
   raiz.querySelectorAll<HTMLCanvasElement>(".pdm-cv").forEach((cv) => {
     const [desde, hasta] = TRAMOS[Number(cv.dataset.i)];
-    let i = Math.round(desde + (hasta - desde) * (llegada[Number(cv.dataset.i)] ?? 0));
+    let i = Math.round((desde + (hasta - desde) * (llegada[Number(cv.dataset.i)] ?? 0)) / 2) * 2;
     // el cuadro pedido o, si todavía no bajó, el anterior más cercano que ya esté
-    while (i > desde && !(fotosPista[i]?.complete && fotosPista[i]!.naturalWidth)) i--;
+    while (i > desde && !(fotosPista[i]?.complete && fotosPista[i]!.naturalWidth)) i -= 2;
     const img = pedirPista(i);
     if (!img.complete || !img.naturalWidth) {
       img.addEventListener("load", () => pintarPista(raiz, llegada), { once: true });

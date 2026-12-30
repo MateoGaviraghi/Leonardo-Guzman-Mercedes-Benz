@@ -78,7 +78,7 @@ const BAJADA = [
   "Fotos y videos tomados adentro de la planta.",
 ] as const;
 
-function Pieza({ c, vivo }: { c: Cuadro; vivo: boolean }) {
+function Pieza({ c, vivo, chica = false }: { c: Cuadro; vivo: boolean; chica?: boolean }) {
   const clase = "block h-full w-full object-cover";
   if (c.video && vivo) {
     return (
@@ -99,7 +99,7 @@ function Pieza({ c, vivo }: { c: Cuadro; vivo: boolean }) {
     <img
       className={clase}
       style={c.foco ? { objectPosition: c.foco } : undefined}
-      src={`${BASE}${c.archivo}.webp`}
+      src={`${BASE}${c.archivo}${chica && !c.video ? "-ch" : ""}.webp`}
       alt={c.alt}
       width={c.video ? 478 : 738}
       height={c.video ? 850 : 1600}
@@ -228,10 +228,10 @@ export default function Fabrica() {
                 <Pieza c={e.cuadros[1]} vivo />
               </div>
               <div className="overflow-hidden bg-white/[0.06]">
-                <Pieza c={e.cuadros[0]} vivo={false} />
+                <Pieza c={e.cuadros[0]} vivo={false} chica />
               </div>
               <div className="overflow-hidden bg-white/[0.06]">
-                <Pieza c={e.cuadros[2]} vivo={false} />
+                <Pieza c={e.cuadros[2]} vivo={false} chica />
               </div>
             </div>
           ),

@@ -97,6 +97,21 @@ export default function PistaMovil({ titulo, etiqueta, paneles, alPintar }: Prop
         };
         pintar();
 
+        const cerca = new IntersectionObserver(
+          ([e]) => {
+            if (!e.isIntersecting) return;
+            cerca.disconnect();
+            r.dataset.cerca = "1";
+            r.querySelectorAll<HTMLImageElement>('img[loading="lazy"]').forEach((img) => (img.loading = "eager"));
+            pintar();
+          },
+          { rootMargin: "150% 0px" },
+        );
+        // no antes de que la página termine de cargar: la portada va primero
+        const mirar = () => window.setTimeout(() => cerca.observe(r), 600);
+        if (document.readyState === "complete") mirar();
+        else window.addEventListener("load", mirar, { once: true });
+
         const ojo = new IntersectionObserver(
           ([e]) => {
             aLaVista = e.isIntersecting;
@@ -120,7 +135,11 @@ export default function PistaMovil({ titulo, etiqueta, paneles, alPintar }: Prop
           onUpdate: pintar,
           scrollTrigger: { trigger: r, start: "top top", end: `+=${LARGO * 100}%`, pin: true, scrub: 0.9, anticipatePin: 1, onRefresh: pintar },
         });
-        return () => ojo.disconnect();
+        return () => {
+          ojo.disconnect();
+          cerca.disconnect();
+          window.removeEventListener("load", mirar);
+        };
       });
       return () => mm.revert();
     },
@@ -138,8 +157,8 @@ export default function PistaMovil({ titulo, etiqueta, paneles, alPintar }: Prop
             {paneles.map((p, i) => (
               <div key={p.clave} className="pm-panel flex h-full shrink-0 grow basis-0 flex-col px-6">
                 <div className="flex min-h-0 flex-1 items-center justify-center [container-type:size]">{p.media}</div>
-                <div className="relative mt-3">
-                  <span aria-hidden className="pm-num pointer-events-none absolute bottom-[-0.12em] right-0 font-display text-[9.5rem] font-medium leading-[0.8] text-transparent [-webkit-text-stroke:1px_rgba(255,255,255,0.28)]">
+                <div className="relative mt-3 pb-2">
+                  <span aria-hidden className="pm-num pointer-events-none absolute bottom-0 right-0 font-display text-[8.5rem] font-medium leading-none text-transparent [-webkit-text-stroke:1px_rgba(255,255,255,0.28)]">
                     {i + 1}
                   </span>
                   <div className="pm-texto relative">{p.pie}</div>
